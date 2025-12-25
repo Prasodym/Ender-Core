@@ -1,75 +1,109 @@
 package de.jomlua.utils.modules;
 
 import de.jomlua.core;
-
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.util.HashSet;
+import java.util.EnumSet;
 import java.util.Random;
+import java.util.Set;
 
-public class RandomTeleport {
+public final class RandomTeleport {
 
-    public static core plugin;
+    private final core plugin;
+    private final Random random = new Random();
+
+    // schneller als HashSet für Enums
+    private static final Set<Material> INVALID_BLOCKS = EnumSet.of(
+            Material.LAVA,
+            Material.WATER,
+            Material.CACTUS,
+            Material.FIRE
+    );
+
     public RandomTeleport(core plugin) {
         this.plugin = plugin;
     }
-    private static File file = new File(core.plugin.getDataFolder(), "config.yml");
-    private static YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
 
-    public static HashSet<Material> invalidBlocks = new HashSet<>();
-    static {
-        invalidBlocks.add(Material.LAVA);
-        invalidBlocks.add(Material.WATER);
-        invalidBlocks.add(Material.CACTUS);
-        invalidBlocks.add(Material.FIRE);
-    }
+    /**
+     * Sucht eine sichere zufällige Location.
+     * @return Location oder null, wenn nach X Versuchen nichts gefunden wurde
+     */
+    public Location searchValidLocation(Player player) {
+        final World world = player.getWorld();
+        final int maxTries = 200; // gegen Endlosschleifen
 
-    public static Location randomLocation(Player player){
-        Random random = new Random();
-        String getworld = player.getWorld().getName();
-
-        int x = 0;
-        int y = 0;
-        int z = 0;
-
-        if (config.getBoolean("worldborder.enabled", true)){
-            x = random.nextInt(config.getInt("worldborder.worlds." + getworld + ".size")/2);
-            z = random.nextInt(config.getInt("worldborder.worlds." + getworld + ".size")/2);
-            y = 150;
-            System.out.println("true!!!!!!!!!!!!!!!!!");
-        }else{
-            System.out.println("false!!!!!!!!!!!!!!!!!");
-            x = random.nextInt(25000);
-            z = random.nextInt(25000);
-            y = 150;
+        for (int i = 0; i < maxTries; i++) {
+            Location loc = randomLocation(world);
+            if (loc != null && isLocationValid(loc)) {
+                return loc;
+            }
         }
-        Location Rlocation = new Location(player.getWorld(), x,y,z);
-        y = Rlocation.getWorld().getHighestBlockYAt(Rlocation);
 
-        Rlocation.setY(y);
-        return Rlocation;
+        core.plugin.getLogger().warning("RTP: Keine valide Position gefunden nach " + maxTries + " Versuchen in Welt " + world.getName());
+        return null;
     }
-    public static boolean randomLocationValid(Location location){
+
+    private Location randomLocation(World world) {
+        FileConfiguration config = plugin.getConfig();
+        String worldName = world.getName();
+
+        int radius = 25000; // fallback
+
+        if (config.getBoolean("worldborder.enabled", true)) {
+            int configured = config.getInt("worldborder.worlds." + worldName + ".size", -1);
+
+            // size muss sinnvoll > 0 sein
+            if (configured > 0) {
+                radius = Math.max(1, configured / 2);
+            } else {
+                core.plugin.getLogger().warning("RTP: worldborder aktiviert, aber size fehlt/ungültig für Welt '" + worldName +
+                        "'. Nutze fallback radius=" + radius);
+            }
+        }
+
+        // +/- Bereich (nicht nur positiv)
+        int x = random.nextInt(radius * 2 + 1) - radius;
+        int z = random.nextInt(radius * 2 + 1) - radius;
+
+        // Chunk laden, sonst kann highestBlock Mist liefern (sync, ist RTP eh)
+        world.getChunkAt(x >> 4, z >> 4);
+
+        int y = world.getHighestBlockYAt(x, z);
+        if (y <= world.getMinHeight()) return null;
+
+        // auf den Block über dem Boden stellen
+        return new Location(world, x + 0.5, y + 1.0, z + 0.5);
+    }
+
+    private boolean isLocationValid(Location location) {
+        World world = location.getWorld();
+        if (world == null) return false;
+
         int x = location.getBlockX();
         int y = location.getBlockY();
         int z = location.getBlockZ();
 
-        Block block = location.getWorld().getBlockAt(x,y,z);
-        Block below = location.getWorld().getBlockAt(x,y-1,z);
-        Block above = location.getWorld().getBlockAt(x,y+1,z);
-        return !(invalidBlocks.contains(below.getType())) || (block.getType().isSolid()) || (above.getType().isSolid());
-    }
-    public static Location SerchValidLoction(Player player){
-        Location RLocation = randomLocation(player);
+        // clamp: nicht unter/über world range
+        if (y <= world.getMinHeight() + 1 || y >= world.getMaxHeight() - 1) return false;
 
-        while (!randomLocationValid(RLocation)){
-            RLocation = randomLocation(player);
-        }
-        return RLocation;
+        Block feet = world.getBlockAt(x, y, z);
+        Block head = world.getBlockAt(x, y + 1, z);
+        Block ground = world.getBlockAt(x, y - 1, z);
+
+        // Boden muss solide & nicht gefährlich
+        if (!ground.getType().isSolid()) return false;
+        if (INVALID_BLOCKS.contains(ground.getType())) return false;
+
+        // Platz für Spieler: Füße & Kopf müssen frei sein
+        if (feet.getType().isSolid()) return false;
+        if (head.getType().isSolid()) return false;
+
+        return true;
     }
 }
+

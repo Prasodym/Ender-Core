@@ -116,7 +116,7 @@ public class KitModule {
         config.set("kits." + kitname , true);
         config.save(file);
     }
-
+    @Deprecated
     public static void ListKit(Player player){
         final File file = new File(core.plugin.getDataFolder(), "kit.yml");
         final FileConfiguration config = YamlConfiguration.loadConfiguration(file);
@@ -206,4 +206,7 @@ public class KitModule {
                 .toList();
     }
 
+    public static List<ItemStack> getKitItems(String prefix) {
+        return null;
+    }
 }

@@ -22,17 +22,24 @@ import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
 
+import static de.jomlua.core.plugin;
+
 public class randomTeleport implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String s, @NotNull String[] args) {
+        RandomTeleport rtp = new RandomTeleport(core.plugin);
+
         Player player = (Player) sender;
         if (command.getName().equalsIgnoreCase("randomtp")){
             if (args.length == 0){
                 if (player.getWorld().getEnvironment() == World.Environment.NETHER || player.getWorld().getEnvironment() == World.Environment.NETHER){
                     ChatUtils.msg(player, ChatOutput.PREFIX.getText() + "Du kannst dich in &c" + player.getWorld().getName() + "nicht Random teleportieren.");
                 }else{
-                    player.teleport(RandomTeleport.SerchValidLoction(player));
-                    ChatUtils.msg(player, "Teleportiere.");
+                    Location loc = rtp.searchValidLocation(player);
+                    if (loc == null){
+                        ChatUtils.msg(player, ChatOutput.PREFIX.getText() + "Teleportiere.");
+                        return  true;
+                    }
                 }
             }else{
                 ChatUtils.msg(player, ChatOutput.PREFIX.getText() + ChatOutput.COMMAND_HELP.getText());
@@ -55,7 +62,7 @@ public class randomTeleport implements CommandExecutor {
     }
 
     private void setBorder(String world, String size, Player player) {
-        File file = new File(core.plugin.getDataFolder(), "config.yml");
+        File file = new File(plugin.getDataFolder(), "config.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         Location spawn = player.getLocation();
 
@@ -65,7 +72,7 @@ public class randomTeleport implements CommandExecutor {
             e.printStackTrace();
         }catch (IOException e){
             e.printStackTrace();
-            core.plugin.getLogger().log(Level.WARNING, "Die datei" + file + "Konnte nicht geldaden werden.");
+            plugin.getLogger().log(Level.WARNING, "Die datei" + file + "Konnte nicht geldaden werden.");
         }
 
 //        if (config.isSet("worldborder.worlds." + world)){
