@@ -1,5 +1,5 @@
 name: Ender-Core
-version: 0.4.0
+version: 1.4.0
 main: de.jomlua.core
 prefix: Jomlua
 api-version: '1.20'
@@ -7,6 +7,8 @@ authors: [ Prasodym ]
 website: https://jomlua.de
 
 loadbefore:
+  - Vault
+softdepend:
   - Vault
 
 commands:

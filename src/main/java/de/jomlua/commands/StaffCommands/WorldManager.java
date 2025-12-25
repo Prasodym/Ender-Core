@@ -8,6 +8,7 @@ import de.jomlua.utils.modules.WorldManagerModule;
 import de.jomlua.utils.modules.voidgenerator;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
+import org.bukkit.block.Biome;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;

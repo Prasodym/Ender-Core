@@ -172,4 +172,38 @@ public class KitModule {
             return new HashSet<String>();
         }
     }
+    public static java.util.List<String> getKitNames() {
+        final File file = new File(core.plugin.getDataFolder(), "kit.yml");
+        if (!file.exists()) {
+            return java.util.Collections.emptyList();
+        }
+
+        final FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+
+        // robust: "kits" oder "kits." akzeptieren
+        org.bukkit.configuration.ConfigurationSection sec =
+                config.getConfigurationSection("kits");
+        if (sec == null) sec = config.getConfigurationSection("kits.");
+
+        if (sec == null) {
+            return java.util.Collections.emptyList();
+        }
+
+        return sec.getKeys(false).stream()
+                .filter(name -> name != null && !name.isBlank())
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+
+
+    }
+
+    public static java.util.List<String> getKitNamesFor(Player player, String prefix) {
+        String p = prefix == null ? "" : prefix.toLowerCase(java.util.Locale.ROOT);
+
+        return getKitNames().stream()
+                .filter(name -> name.toLowerCase(java.util.Locale.ROOT).startsWith(p))
+                .filter(name -> player.hasPermission("jomlua.kit." + name))
+                .toList();
+    }
+
 }

@@ -74,12 +74,13 @@ public class getCommands {
         cmd("createkit", new Kits());
         cmd("kit", new Kits());
         cmd("kits", new Kits());
-        cmd("gct", new GiveGameChanger());
-        cmd("server", new server());
+        // cmd("gct", new GiveGameChanger());
+        // cmd("server", new server());
         CoreCommand.RegisterCommands(core.getPlugin(), new test(), new rules(), new Back(), new Plugins(), new Vanish());
 
         //set Tabcompletion
         core.plugin.getCommand("warp").setTabCompleter(new Warp());
+        core.plugin.getCommand("kit").setTabCompleter(new Kits());
     }
 
     /**

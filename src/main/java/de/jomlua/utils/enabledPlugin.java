@@ -21,6 +21,6 @@ public class enabledPlugin {
         Bukkit.getConsoleSender().sendMessage(ChatUtils.setHexText("&3 (_)(_)(_)    (_)(_)(_)   (_)   (_)   (_)(_)(_)(_) (_)(_)(_) (_) (_)(_)(_)  (_)"));
         Bukkit.getConsoleSender().sendMessage("");
         Bukkit.getConsoleSender().sendMessage(ChatColor.translateAlternateColorCodes('&',ChatOutput.PREFIX.getText()) + "      §2Version: §c0.4.0 | §eServerversion: §c" + serverversion);
-        Bukkit.getConsoleSender().sendMessage(ChatColor.translateAlternateColorCodes('&',ChatOutput.PREFIX.getText()) + "            §6Kompatibel ab 1.16, darunter kein Support.");
+        Bukkit.getConsoleSender().sendMessage(ChatColor.translateAlternateColorCodes('&',ChatOutput.PREFIX.getText()) + "            §6Kompatibel ab 1.20, darunter kein Support.");
     }
 }

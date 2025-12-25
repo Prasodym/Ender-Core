@@ -6,16 +6,21 @@ import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
-public class Kits implements CommandExecutor {
+public class Kits implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String s, String[] args) {
         Player player = (Player) sender;
@@ -113,5 +118,19 @@ public class Kits implements CommandExecutor {
         }
 
         return true;
+    }
+
+    @Override
+    public @Nullable List<String> onTabComplete(@NonNull CommandSender commandSender, @NonNull Command command, @NonNull String s, @NonNull String[] args) {
+        Player p = (Player) commandSender;
+        if (command.getName().equalsIgnoreCase("kit") && !commandSender.hasPermission("jomlua.kit.*") && !command.getName().equalsIgnoreCase("kit")){
+            return Collections.emptyList();
+        }
+
+        if (args.length == 1){
+           return KitModule.getKitNamesFor(p, args[0]);
+
+        }
+        return List.of();
     }
 }

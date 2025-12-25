@@ -22,8 +22,7 @@ import java.io.File;
 import java.util.List;
 import java.util.logging.Level;
 
-import static de.jomlua.utils.modules.BotBlocker.blockedIPs;
-import static de.jomlua.utils.modules.BotBlocker.loadBlockedIPs;
+
 
 
 public final class core extends JavaPlugin {
@@ -42,7 +41,6 @@ public final class core extends JavaPlugin {
     public void onEnable() {
         this.getLogger().log(Level.INFO, ChatColor.YELLOW + ChatOutput.LOADING_PLUGIN.getText());
 
-        blockedIPs = loadBlockedIPs();
         loadingConfigs();
 
         plugin = this;
@@ -78,10 +76,23 @@ public final class core extends JavaPlugin {
     }
 
     private boolean setUpChat(){
-        RegisteredServiceProvider<Chat> registeredServiceProvider = getServer().getServicesManager().getRegistration(Chat.class);
-        assert registeredServiceProvider != null;
-        chat = registeredServiceProvider.getProvider();
-        return chat !=null;
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            getLogger().warning("Vault wurde nicht gefunden! Chat-Features deaktiviert.");
+            return false;
+        }
+
+        RegisteredServiceProvider<Chat> rsp =
+                getServer().getServicesManager().getRegistration(Chat.class);
+
+        if (rsp == null) {
+            getLogger().warning("Kein Chat-Provider über Vault gefunden!");
+            return false;
+        }
+
+        chat = rsp.getProvider();
+        getLogger().info("Vault-Chat erfolgreich eingebunden.");
+        return true;
+
     }
 
     private void loadingConfigs(){

@@ -8,6 +8,8 @@ website: https://jomlua.de
 
 loadbefore:
   - Vault
+softdepend:
+  - Vault
 
 commands:
   m:

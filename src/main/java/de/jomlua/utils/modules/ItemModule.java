@@ -103,7 +103,7 @@ public class ItemModule {
         ItemStack item = new ItemStack(Material.IRON_AXE);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName("§4Thor´s Axt");
-        meta.setLocalizedName("thor1");
+        meta.setItemName("thor1");
         item.setItemMeta(meta);
         return item;
     }
@@ -123,7 +123,7 @@ public class ItemModule {
 
         meta.setDisplayName("§4§lGame§c§lChanger");
         meta.setLore(lore);
-        meta.setLocalizedName("gm147");
+        meta.setItemName("gm147");
         item.setItemMeta(meta);
         return item;
     }
